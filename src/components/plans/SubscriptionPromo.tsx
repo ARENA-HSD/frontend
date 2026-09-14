@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Check, Crown, Sparkles, Trophy, X, Zap } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { PLAN_CATALOG } from '@/data/plans';
+import { SUBSCRIPTION_PROMO_SESSION_KEY } from '@/lib/constants';
 import { cn } from '@/utils/cn';
 
 interface SubscriptionPromoProps {
@@ -10,7 +11,13 @@ interface SubscriptionPromoProps {
 }
 
 const SubscriptionPromo = ({ onExplore }: SubscriptionPromoProps) => {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(() => {
+        try {
+            return sessionStorage.getItem(SUBSCRIPTION_PROMO_SESSION_KEY) !== 'dismissed';
+        } catch {
+            return true;
+        }
+    });
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const shouldReduceMotion = useReducedMotion();
 
@@ -23,6 +30,11 @@ const SubscriptionPromo = ({ onExplore }: SubscriptionPromoProps) => {
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
+                try {
+                    sessionStorage.setItem(SUBSCRIPTION_PROMO_SESSION_KEY, 'dismissed');
+                } catch {
+                    // The dialog still closes when browser storage is unavailable.
+                }
                 setIsOpen(false);
             }
         };
@@ -35,6 +47,11 @@ const SubscriptionPromo = ({ onExplore }: SubscriptionPromoProps) => {
     }, [isOpen]);
 
     const dismiss = () => {
+        try {
+            sessionStorage.setItem(SUBSCRIPTION_PROMO_SESSION_KEY, 'dismissed');
+        } catch {
+            // Closing the announcement must not depend on browser storage.
+        }
         setIsOpen(false);
     };
 

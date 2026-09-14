@@ -8,7 +8,7 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from '
 import Cookies from 'js-cookie';
 import type { AuthUser, UserOrganization } from '@/types';
 import { authService, organizationService } from '@/services';
-import { AUTH_TOKEN_KEY } from '@/lib/constants';
+import { AUTH_TOKEN_KEY, SUBSCRIPTION_PROMO_SESSION_KEY } from '@/lib/constants';
 
 interface LoginCredentials {
     email: string;
@@ -128,6 +128,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setIsLoading(true);
         try {
             await authService.logout();
+            try {
+                sessionStorage.removeItem(SUBSCRIPTION_PROMO_SESSION_KEY);
+            } catch {
+                // Logging out must still work when browser storage is unavailable.
+            }
             setUser(null);
         } finally {
             setIsLoading(false);

@@ -39,6 +39,7 @@ export const MOCK_API_DELAY = {
 
 export const AUTH_TOKEN_KEY = 'hsd_arena_auth_token';
 export const USER_DATA_KEY = 'hsd_arena_user_data';
+export const SUBSCRIPTION_PROMO_SESSION_KEY = 'quizstrike_subscription_promo_seen';
 export const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 
 const isLocalDevelopmentHost =

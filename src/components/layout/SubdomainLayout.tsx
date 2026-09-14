@@ -24,6 +24,12 @@ const SubdomainLayout = ({ children }: SubdomainLayoutProps) => {
             path: '/manager/members',
         },
         {
+            label: 'Plans',
+            icon: '🏆',
+            path: '/manager/plans',
+            badge: 'SOON',
+        },
+        {
             label: 'Logs',
             icon: '📋',
             path: '/manager/logs',

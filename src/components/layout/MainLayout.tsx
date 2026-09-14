@@ -58,11 +58,10 @@ const MainLayout = ({ children, sidebar = true, navItems }: MainLayoutProps) => 
             path: '/invitations',
         },
         {
-            label: 'Payments',
-            icon: '💳',
-            path: '/payments',
-            disabled: true,
-            badge: 'V2',
+            label: 'Plans',
+            icon: '🏆',
+            path: '/plans',
+            badge: 'SOON',
         },
     ];
 

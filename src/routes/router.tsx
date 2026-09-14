@@ -16,6 +16,7 @@ import {
     UpdateOrganizationPage,
     MyInvitationsPage,
     NotFoundPage,
+    PlansPage,
 } from '@/pages';
 
 // Manager Pages
@@ -105,6 +106,14 @@ const mainDomainRouter = createBrowserRouter([
         element: (
             <ProtectedRoute>
                 <MyInvitationsPage />
+            </ProtectedRoute>
+        ),
+    },
+    {
+        path: '/plans',
+        element: (
+            <ProtectedRoute>
+                <PlansPage context="account" />
             </ProtectedRoute>
         ),
     },
@@ -236,6 +245,16 @@ const subdomainRouter = createBrowserRouter([
             <SubdomainGuard>
                 <ProtectedRoute>
                     <MembersPage />
+                </ProtectedRoute>
+            </SubdomainGuard>
+        ),
+    },
+    {
+        path: '/manager/plans',
+        element: (
+            <SubdomainGuard>
+                <ProtectedRoute>
+                    <PlansPage context="organization" />
                 </ProtectedRoute>
             </SubdomainGuard>
         ),

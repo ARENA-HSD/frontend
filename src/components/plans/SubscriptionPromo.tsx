@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, Crown, Sparkles, Trophy, X, Zap } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useAuth } from '@/hooks';
 import { PLAN_CATALOG } from '@/data/plans';
 import { cn } from '@/utils/cn';
 
@@ -10,21 +9,8 @@ interface SubscriptionPromoProps {
     onExplore: () => void;
 }
 
-const PROMO_VERSION = 'v1';
-
-interface SubscriptionPromoDialogProps extends SubscriptionPromoProps {
-    userId: string;
-}
-
-const SubscriptionPromoDialog = ({ onExplore, userId }: SubscriptionPromoDialogProps) => {
-    const storageKey = `quizstrike:plans-promo:${PROMO_VERSION}:${userId}`;
-    const [isOpen, setIsOpen] = useState(() => {
-        try {
-            return localStorage.getItem(storageKey) !== 'dismissed';
-        } catch {
-            return true;
-        }
-    });
+const SubscriptionPromo = ({ onExplore }: SubscriptionPromoProps) => {
+    const [isOpen, setIsOpen] = useState(true);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const shouldReduceMotion = useReducedMotion();
 
@@ -38,11 +24,6 @@ const SubscriptionPromoDialog = ({ onExplore, userId }: SubscriptionPromoDialogP
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 setIsOpen(false);
-                try {
-                    localStorage.setItem(storageKey, 'dismissed');
-                } catch {
-                    // The dialog still closes when storage is unavailable.
-                }
             }
         };
 
@@ -51,14 +32,9 @@ const SubscriptionPromoDialog = ({ onExplore, userId }: SubscriptionPromoDialogP
             document.body.style.overflow = previousOverflow;
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [isOpen, storageKey]);
+    }, [isOpen]);
 
     const dismiss = () => {
-        try {
-            localStorage.setItem(storageKey, 'dismissed');
-        } catch {
-            // Closing the announcement must not depend on local storage.
-        }
         setIsOpen(false);
     };
 
@@ -197,14 +173,6 @@ const SubscriptionPromoDialog = ({ onExplore, userId }: SubscriptionPromoDialogP
         </AnimatePresence>,
         document.body
     );
-};
-
-const SubscriptionPromo = ({ onExplore }: SubscriptionPromoProps) => {
-    const { user } = useAuth();
-
-    if (!user?.id) return null;
-
-    return <SubscriptionPromoDialog key={user.id} userId={user.id} onExplore={onExplore} />;
 };
 
 export default SubscriptionPromo;

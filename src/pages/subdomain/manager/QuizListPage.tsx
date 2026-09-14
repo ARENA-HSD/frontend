@@ -12,6 +12,7 @@ import type { ApiResponse, Quiz } from '@/types';
 import QuizCard from '@/components/quiz/manager/QuizCard';
 import QuizCardSkeleton from '@/components/quiz/manager/QuizCardSkeleton';
 import { Button, SubdomainLayout, SEO, TitleHeader } from '@/components';
+import SubscriptionPromo from '@/components/plans/SubscriptionPromo';
 
 type QuizListApiResponse = ApiResponse<Quiz[] | { quizzes?: Quiz[] }>;
 
@@ -113,6 +114,7 @@ const QuizListPage = () => {
 
     return (
         <SubdomainLayout>
+            <SubscriptionPromo onExplore={() => navigate('/manager/plans')} />
             <SEO
                 title="Quiz Dashboard"
                 description="Manage and launch quizzes for your organization."

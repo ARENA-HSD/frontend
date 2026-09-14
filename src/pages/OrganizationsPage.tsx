@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks';
 import { organizationService } from '@/services';
 import { dedupeRequest, invalidateDedupedRequest } from '@/lib/requestDedup';
 import { OrganizationCard, Button, MainLayout, SEO, TitleHeader } from '@/components';
+import SubscriptionPromo from '@/components/plans/SubscriptionPromo';
 import type { UserOrganization, Organization } from '@/types';
 
 const OrganizationsPage = () => {
@@ -82,6 +83,7 @@ const OrganizationsPage = () => {
 
     return (
         <MainLayout>
+            <SubscriptionPromo onExplore={() => navigate('/plans')} />
             <SEO
                 title="My Organizations"
                 description="Manage your Quiz Strike organizations and access your team dashboards."

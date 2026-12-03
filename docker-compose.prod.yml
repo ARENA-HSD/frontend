@@ -6,12 +6,12 @@ services:
       dockerfile: Dockerfile.prod
     restart: unless-stopped
     ports:
-      # Nginx varsayılan olarak 80 portunda çalışır
-      - "${PORT:-5173}:80"
+      # Sistem Nginx bu porta reverse proxy yapar (sadece localhost)
+      - "127.0.0.1:5173:80"
     environment:
       # Vite içerisine enjekte edilecek çevre değişkenleri
-      - VITE_API_URL=${API_URL:-http://localhost:5000}
-      - VITE_BASE_DOMAIN=${BASE_DOMAIN:-http://localhost:5173}
+      - VITE_API_URL=${VITE_API_URL:-https://api.quizstrike.com.tr}
+      - VITE_BASE_DOMAIN=${VITE_BASE_DOMAIN:-https://quizstrike.com.tr}
     networks:
       - arena-network
     # Production ortamı için log limitlerini belirlemek iyi bir uygulamadır

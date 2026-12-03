@@ -19,7 +19,13 @@ interface QuestionEditorProps {
 }
 
 const OPTION_COLORS = ['bg-role-success', 'bg-[#FF4F81]', 'bg-[#9C4BFF]', 'bg-[#FF8A00]', 'bg-blue-500', 'bg-pink-500'];
-const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const POLL_MIN_OPTIONS = 2;
+const POLL_MAX_OPTIONS = 10;
+const POLL_COLOR_CYCLE: QuestionOption['color'][] = ['green', 'blue', 'yellow', 'orange', 'red', 'purple', 'pink', 'brown', 'gray', 'black'];
+const POLL_TEMPLATE_TEXT = 'Etkinlik nasıldı?';
+const POLL_TEMPLATE_OPTIONS: QuestionOption[] = ['Çok iyi', 'İyi', 'Orta', 'Kötü', 'Çok kötü']
+    .map((text, i) => ({ text, color: POLL_COLOR_CYCLE[i] }));
 const FRONTEND_MEDIA_TYPE_ERROR = 'Sadece jpeg, png, webp veya gif görseller yüklenebilir.';
 const FRONTEND_MEDIA_SIZE_ERROR = 'Görsel boyutu en fazla 3 MB olabilir.';
 const BACKEND_MEDIA_ERRORS = [
@@ -47,9 +53,16 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
         const newOptions = [...options];
         newOptions[index] = { text, color: options[index].color };
         setOptions(newOptions);
-        options.forEach((option, idx) => {
-            console.log(idx + ' ' + option.text);
-        });
+    };
+
+    const handleAddPollOption = () => {
+        if (options.length >= POLL_MAX_OPTIONS) return;
+        setOptions([...options, { text: '', color: POLL_COLOR_CYCLE[options.length % POLL_COLOR_CYCLE.length] }]);
+    };
+
+    const handleRemovePollOption = (index: number) => {
+        if (options.length <= POLL_MIN_OPTIONS) return;
+        setOptions(options.filter((_, i) => i !== index));
     };
 
     const readFileAsDataURL = (file: File): Promise<string> => {
@@ -169,7 +182,7 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                     points,
                     options: questionType === 'RANGE' ? [] : options,
                     questionType,
-                    correctAnswer: questionType === 'ORDERING' ? options.map((_, i) => i) : correctAnswer,
+                    correctAnswer: questionType === 'ORDERING' ? options.map((_, i) => i) : questionType === 'POLL' ? [] : correctAnswer,
                 };
 
                 if (mediaBase64 !== null) {
@@ -185,7 +198,7 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                     points,
                     options: questionType === 'RANGE' ? [] : options,
                     questionType,
-                    correctAnswer: questionType === 'ORDERING' ? options.map((_, i) => i) : correctAnswer,
+                    correctAnswer: questionType === 'ORDERING' ? options.map((_, i) => i) : questionType === 'POLL' ? [] : correctAnswer,
                     orderIndex: question?.orderIndex ?? totalQuestions,
                 };
 
@@ -299,9 +312,9 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                         />
                     </div>
                 </div>
-                <div className="w-full md:w-64 shrink-0">
+                <div className={`w-full md:w-64 shrink-0 ${questionType === 'POLL' ? 'opacity-50 pointer-events-none' : ''}`}>
                     <label className="text-lg font-bold text-primary block mb-3">
-                        Points
+                        Points {questionType === 'POLL' && <span className="text-sm font-medium text-tertiary">(anket puansız)</span>}
                     </label>
                     <input
                         type="number"
@@ -324,6 +337,7 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                         { type: 'MULTI_SELECT', label: 'Çoklu Seçim' },
                         { type: 'ORDERING', label: 'Sıralama' },
                         { type: 'RANGE', label: 'Aralık Tahmini' },
+                        { type: 'POLL', label: 'Anket' },
                     ].map(t => (
                         <button
                             key={t.type}
@@ -336,6 +350,11 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                                 } else if (t.type === 'RANGE') {
                                     setOptions([]);
                                     setCorrectAnswer([0, 100]);
+                                } else if (t.type === 'POLL') {
+                                    // Ready-made template; every field stays editable
+                                    if (!questionText.trim()) setQuestionText(POLL_TEMPLATE_TEXT);
+                                    setOptions(POLL_TEMPLATE_OPTIONS.map(o => ({ ...o })));
+                                    setCorrectAnswer([]);
                                 } else {
                                     setOptions([{ text: '', color: 'red' }, { text: '', color: 'blue' }, { text: '', color: 'green' }, { text: '', color: 'yellow' }]);
                                     setCorrectAnswer([0]);
@@ -354,6 +373,7 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                 <label className="text-lg font-bold text-primary block mb-4">
                     {questionType === 'ORDERING' ? 'Seçenekleri doğru sırayla girin' : 
                      questionType === 'RANGE' ? 'Doğru aralığı (Min - Max) girin' : 
+                     questionType === 'POLL' ? `Anket seçenekleri (doğru cevap yok, ${POLL_MIN_OPTIONS}-${POLL_MAX_OPTIONS} seçenek)` : 
                      'Seçenekler (Doğru olanı işaretleyin)'}
                 </label>
                 
@@ -391,8 +411,8 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                                     }
                                 }}
                                 className={`relative flex items-center p-4 rounded-3xl transition-all shadow-md group border-[3px]
-                                    ${questionType !== 'ORDERING' ? 'cursor-pointer' : ''}
-                                    ${(questionType !== 'ORDERING' && correctAnswer.includes(idx)) ? 'border-transparent scale-[1.02]' : 'border-transparent hover:scale-[1.02] hover:shadow-lg opacity-80'}
+                                    ${questionType !== 'ORDERING' && questionType !== 'POLL' ? 'cursor-pointer' : ''}
+                                    ${(questionType !== 'ORDERING' && questionType !== 'POLL' && correctAnswer.includes(idx)) ? 'border-transparent scale-[1.02]' : questionType === 'POLL' ? 'border-transparent' : 'border-transparent hover:scale-[1.02] hover:shadow-lg opacity-80'}
                                     ${OPTION_COLORS[idx % OPTION_COLORS.length]}
                                 `}
                             >
@@ -408,7 +428,18 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                                     className="flex-1 text-xl font-bold text-white border-none focus:outline-none bg-transparent placeholder:text-white/60 min-w-0"
                                     readOnly={questionType === 'TRUE_FALSE'}
                                 />
-                                {questionType !== 'ORDERING' && correctAnswer.includes(idx) && (
+                                {questionType === 'POLL' && options.length > POLL_MIN_OPTIONS && (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => { e.stopPropagation(); handleRemovePollOption(idx); }}
+                                        className="ml-2 shrink-0 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 text-white font-black text-lg leading-none"
+                                        aria-label="Seçeneği sil"
+                                        title="Seçeneği sil"
+                                    >
+                                        ×
+                                    </button>
+                                )}
+                                {questionType !== 'ORDERING' && questionType !== 'POLL' && correctAnswer.includes(idx) && (
                                     <div className="absolute -top-3 -right-3 bg-white text-role-success rounded-full p-1 shadow-lg border-2 border-role-success transform rotate-12">
                                         <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" />
@@ -417,6 +448,15 @@ const QuestionEditor = ({ question, totalQuestions = 0, onCreate, onUpdate, onCa
                                 )}
                             </div>
                         ))}
+                        {questionType === 'POLL' && options.length < POLL_MAX_OPTIONS && (
+                            <button
+                                type="button"
+                                onClick={handleAddPollOption}
+                                className="flex items-center justify-center p-4 rounded-3xl border-[3px] border-dashed border-light text-secondary font-bold text-xl hover:border-[var(--btn-primary-bg)] hover:text-primary transition-colors"
+                            >
+                                + Seçenek ekle
+                            </button>
+                        )}
                     </div>
                 )}
             </div>

@@ -124,6 +124,9 @@ const ParticipantGamePage = () => {
                             isCorrect={state.isCorrect}
                             pointsEarned={state.pointsEarned}
                             streak={state.streak}
+                            pollStats={state.pollStats}
+                            options={state.options}
+                            selectedAnswer={state.selectedAnswer}
                         />
                     )}
 

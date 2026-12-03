@@ -74,7 +74,7 @@ const QuestionStage = ({
 
             {/* Large color buttons */}
             <div className="w-full max-w-md flex-1 flex flex-col gap-3">
-                {(questionType === 'MULTIPLE_CHOICE' || questionType === 'TRUE_FALSE') && (
+                {(questionType === 'MULTIPLE_CHOICE' || questionType === 'TRUE_FALSE' || questionType === 'POLL') && (
                     <div className={`grid gap-4 flex-1 ${questionType === 'TRUE_FALSE' ? 'grid-cols-1' : 'grid-cols-2'}`}>
                         {indices.map((idx) => {
                             const color = OPTION_COLORS[idx % OPTION_COLORS.length];

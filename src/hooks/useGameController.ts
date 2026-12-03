@@ -20,6 +20,7 @@ import type {
     GameOverPlayload,
     LeaderboardEntry,
     QuestionOption,
+    QuestionType,
     ReconnectSuccessHostPlayload,
     PlayerDisconnectedPlayload,
     PlayerReconnectedPlayload,
@@ -95,7 +96,8 @@ export function useGameController() {
     const [serverTime, setServerTime] = useState(initialQuestion?.serverTime || 0);
 
     // Question End (results) state
-    const [correctOptionIndex, setCorrectOptionIndex] = useState(-1);
+    const [correctAnswer, setCorrectAnswer] = useState<number[]>([]);
+    const [resultQuestionType, setResultQuestionType] = useState<QuestionType>('MULTIPLE_CHOICE');
     const [answerStats, setAnswerStats] = useState<Record<string, number>>({});
 
     // Leaderboard state
@@ -419,7 +421,9 @@ export function useGameController() {
                     clearInterval(timerRef.current);
                     timerRef.current = null;
                 }
-                setCorrectOptionIndex(payload.correctIndex);
+                // Backend sends correctAnswer as an array (multi-select can have several)
+                setCorrectAnswer(Array.isArray(payload.correctAnswer) ? payload.correctAnswer : []);
+                setResultQuestionType(payload.questionType || 'MULTIPLE_CHOICE');
                 setAnswerStats(payload.answerStats || {});
                 const sl = (payload.streakLeaders || []).map((s: any) => ({
                     nickname: s.nickname || '',
@@ -495,7 +499,7 @@ export function useGameController() {
                         setPhase('leaderboard');
                     } else if (payload.phase === 'results') {
                         if (payload.answerStats) setAnswerStats(payload.answerStats);
-                        if (payload.correctIndex != null) setCorrectOptionIndex(payload.correctIndex);
+                        if (Array.isArray(payload.correctAnswer)) setCorrectAnswer(payload.correctAnswer);
                         setPhase('results');
                     } else {
                         if (payload.remainingTime && payload.remainingTime > 0) {
@@ -648,7 +652,8 @@ export function useGameController() {
             serverTime,
 
             // Results
-            correctOptionIndex,
+            correctAnswer,
+            resultQuestionType,
             answerStats,
 
             // Leaderboard

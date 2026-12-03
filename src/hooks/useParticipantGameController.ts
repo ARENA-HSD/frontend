@@ -95,6 +95,8 @@ export function useParticipantGameController() {
     // Result State
     // ========================================
     const [isCorrect, setIsCorrect] = useState(false);
+    // POLL: vote distribution shown on the result screen (null for scored questions)
+    const [pollStats, setPollStats] = useState<Record<string, number> | null>(null);
     const [pointsEarned, setPointsEarned] = useState(0);
     const [streak, setStreak] = useState(0);
 
@@ -310,15 +312,19 @@ export function useParticipantGameController() {
         unsubs.push(
             gameSocket.on(WS_EVENTS.QUESTION_END, (payload: QuestionEndPlayerPlayload) => {
                 clearTimer();
-                const correct = payload.correct;
+                const isPoll = payload.questionType === 'POLL' || payload.correct === null;
+                const correct = payload.correct === true;
                 const pts = payload.points || 0;
 
                 setIsCorrect(correct);
+                setPollStats(isPoll ? (payload.answerStats || {}) : null);
                 setPointsEarned(pts);
                 setStreak(payload.streak || 0);
 
-                // Update cumulative stats
-                if (correct) {
+                // Update cumulative stats (polls are neither correct nor wrong)
+                if (isPoll) {
+                    // no-op
+                } else if (correct) {
                     statsRef.current.correct += 1;
                 } else {
                     statsRef.current.wrong += 1;
@@ -525,6 +531,7 @@ export function useParticipantGameController() {
 
             // Result
             isCorrect,
+            pollStats,
             pointsEarned,
             streak,
 

@@ -8,7 +8,7 @@ import { useState, useCallback } from 'react';
 import { quizService } from '@/services';
 import { useAuth } from './useAuth';
 import { useSubdomain } from './useSubdomain';
-import type { ImportQuestionsRequest } from '@/types';
+import type { ImportQuestionsRequest, ImportQuestionsResult } from '@/types';
 
 interface UseQuizImportExportReturn {
     /** Import questions from a JSON file into a quiz */
@@ -100,7 +100,13 @@ export const useQuizImportExport = (): UseQuizImportExportReturn => {
                     return false;
                 }
 
-                await quizService.importQuiz(subdomain, quizId, parsed);
+                const response = await quizService.importQuiz(subdomain, quizId, parsed);
+
+                // Non-fatal issues (e.g. an image that could not be copied)
+                const warnings = (response as { data?: Partial<ImportQuestionsResult> } | undefined)?.data?.warnings ?? [];
+                if (warnings.length > 0) {
+                    setError(`Sorular içe aktarıldı, ancak: ${warnings.join('; ')}`);
+                }
 
                 return true;
             } catch (err: any) {

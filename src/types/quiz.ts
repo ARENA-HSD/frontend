@@ -55,7 +55,7 @@ export interface QuestionOption {
     color: color;
 }
 
-export type QuestionType = 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'MULTI_SELECT' | 'ORDERING' | 'RANGE';
+export type QuestionType = 'MULTIPLE_CHOICE' | 'TRUE_FALSE' | 'MULTI_SELECT' | 'ORDERING' | 'RANGE' | 'POLL';
 
 export interface Question {
     id: string;
@@ -95,12 +95,19 @@ export interface UpdateQuestionData {
 export interface ImportQuestionsRequest {
     questions: Array<{
         text: string;
-        mediaUrl?: string; // from JSON
+        mediaUrl?: string | null; // from JSON
         timeLimit: number;
         points?: number;
-        correctIndex: number;
-        options: QuestionOption[];
+        questionType?: QuestionType;
+        correctAnswer?: number[];
+        correctIndex?: number; // legacy export format
+        options?: QuestionOption[];
     }>;
+}
+
+export interface ImportQuestionsResult {
+    imported: number;
+    warnings: string[];
 }
 
 // ============================================
@@ -268,7 +275,9 @@ export interface QuestionEndHostPlayload {
 // PDF SPEC: DIFFERENTIATED - To Player
 export interface QuestionEndPlayerPlayload {
     qIndex: number;
-    correct: boolean;
+    correct: boolean | null;               // null for POLL
+    answerStats?: Record<string, number>;  // POLL only: vote distribution
+    playerAnswer?: number | number[] | null; // POLL only: this player's vote
     correctAnswer: number[];
     questionType: QuestionType;
     points: number;
@@ -336,7 +345,7 @@ export interface ReconnectSuccessHostPlayload {
     mediaUrl?: string;
     options?: QuestionOption[];
     answerStats?: Record<string, number>;
-    correctIndex?: number;
+    correctAnswer?: number[];
     leaderboard?: Array<{ nickname: string; score: number }>;
     highStreaks?: Array<{ nickname: string; streak: number }>;
 }

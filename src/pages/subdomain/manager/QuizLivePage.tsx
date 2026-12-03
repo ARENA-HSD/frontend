@@ -108,7 +108,8 @@ const QuizLivePage = () => {
                             quiz={state.quiz}
                             questionText={state.questionText}
                             options={state.options}
-                            correctOptionIndex={state.correctOptionIndex}
+                            correctAnswer={state.correctAnswer}
+                            questionType={state.resultQuestionType}
                             answerStats={state.answerStats}
                             totalPlayers={state.totalPlayers}
                             connectionToasts={state.connectionToasts}

@@ -96,7 +96,7 @@ const QuestionPersonal = ({
 
             {/* Options Area */}
             <div className="flex-1 w-full max-w-md flex flex-col gap-3">
-                {(questionType === 'MULTIPLE_CHOICE' || questionType === 'TRUE_FALSE') && (
+                {(questionType === 'MULTIPLE_CHOICE' || questionType === 'TRUE_FALSE' || questionType === 'POLL') && (
                     <div className="grid grid-cols-1 gap-3">
                         {options.map((option, idx) => {
                             const color = OPTION_COLORS[idx] || OPTION_COLORS[0];

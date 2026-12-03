@@ -40,8 +40,8 @@ const PollResult = ({ pollStats, options, selectedAnswer }: { pollStats: Record<
                             <div key={idx} className={`relative w-full rounded-2xl overflow-hidden bg-white/20 ${mine ? 'ring-4 ring-white' : ''}`}>
                                 <div className="absolute inset-y-0 left-0 bg-white/40 transition-all duration-700" style={{ width: `${pct}%` }} />
                                 <div className="relative flex justify-between items-center px-4 py-3 text-white font-bold text-lg">
-                                    <span className="truncate pr-2">{opt.text || String.fromCharCode(65 + idx)}{mine ? ' ✓' : ''}</span>
-                                    <span>%{pct}</span>
+                                    <span className="min-w-0 break-words pr-2">{opt.text || String.fromCharCode(65 + idx)}{mine ? ' ✓' : ''}</span>
+                                    <span className="shrink-0">%{pct}</span>
                                 </div>
                             </div>
                         );

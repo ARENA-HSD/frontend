@@ -100,6 +100,44 @@ const Results = ({
                 {/* Main Content: Unified Card */}
                 <div className="w-full max-w-5xl bg-white rounded-[32px] md:rounded-[40px] shadow-2xl p-4 md:p-6 lg:p-8 flex flex-col items-center border-b-[6px] md:border-b-[8px] border-black/5 shrink relative z-40 min-h-0 flex-1 max-h-[85vh]">
 
+                    {isPoll ? (
+                        <>
+                            {/* Poll: question on top, one horizontal bar per option (fits any option count/length) */}
+                            <div className="w-full text-center mb-2 md:mb-4 px-2 md:px-4 shrink-0">
+                                <div className="text-sm md:text-base font-black text-[#0ea5e9] uppercase tracking-wide mb-1">
+                                    Anket Sonuçları · {totalVotes} oy
+                                </div>
+                                <h2 className="text-xl md:text-2xl lg:text-3xl [@media(max-height:760px)]:text-xl font-black text-gray-900 leading-tight tracking-tight break-words">
+                                    {questionText}
+                                </h2>
+                            </div>
+                            <div className="w-full max-w-4xl flex-1 min-h-0 overflow-y-auto px-1">
+                                {/* my-auto centers when there is room but never clips the first row when scrolling */}
+                                <div className="min-h-full flex flex-col justify-center gap-1.5 md:gap-2 [@media(max-height:760px)]:gap-1">
+                                {options.map((option, idx) => {
+                                    const count = Number(answerStats[String(idx)] || 0);
+                                    const pct = percentOf(count);
+                                    return (
+                                        <div key={idx} className="relative w-full rounded-xl md:rounded-2xl overflow-hidden bg-[#f0f9ff] border-2 border-[#bae6fd] shrink-0">
+                                            <div
+                                                className="absolute inset-y-0 left-0 bg-[#0ea5e9]/25 transition-all duration-1000 ease-out"
+                                                style={{ width: `${pct}%` }}
+                                            />
+                                            <div className="relative flex items-center gap-3 px-4 py-1 md:py-1.5 xl:py-2.5 [@media(max-height:760px)]:py-0.5">
+                                                <span className="flex-1 min-w-0 text-base md:text-lg xl:text-2xl [@media(max-height:760px)]:text-base font-black text-[#0c4a6e] break-words">
+                                                    {option.text}
+                                                </span>
+                                                <span className="shrink-0 text-xs md:text-sm font-bold text-[#0369a1]">{count} oy</span>
+                                                <span className="shrink-0 w-14 md:w-20 text-right text-lg md:text-2xl [@media(max-height:760px)]:text-lg font-black text-[#0369a1] tabular-nums">%{pct}</span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <>
                     {/* Bar Chart Area */}
                     <div className="w-full max-w-3xl min-h-[100px] h-[20vh] md:h-40 max-h-[180px] flex items-end justify-around gap-3 md:gap-6 lg:gap-8 mb-3 md:mb-5 mt-1 shrink-0">
                         {options.map((option: any, idx: number) => {
@@ -109,17 +147,17 @@ const Results = ({
                             const heightPercent = referenceMax > 0 ? (count / referenceMax) * 100 : 0;
 
                             return (
-                                <div key={idx} className="flex-1 flex flex-col items-center justify-end h-full gap-2">
+                                <div key={idx} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-2">
                                     {count > 0 ? (
                                         <div
-                                            className={`w-full max-w-[150px] flex flex-col items-center justify-start rounded-t-xl transition-all duration-1000 ease-out ${isPoll ? 'bg-[#0ea5e9]' : isCorrect ? 'bg-[#22c55e]' : 'bg-[#e2e8f0]'}`}
+                                            className={`w-full max-w-[150px] flex flex-col items-center justify-start rounded-t-xl transition-all duration-1000 ease-out ${isCorrect ? 'bg-[#22c55e]' : 'bg-[#e2e8f0]'}`}
                                             style={{ height: `${heightPercent}%`, minHeight: '3rem' }}
                                         >
-                                            <div className={`mt-2 font-black text-xl lg:text-2xl ${isCorrect || isPoll ? 'text-white' : 'text-gray-500'}`}>
+                                            <div className={`mt-2 font-black text-xl lg:text-2xl ${isCorrect ? 'text-white' : 'text-gray-500'}`}>
                                                 {showPercent ? `%${percentOf(count)}` : count}
                                             </div>
                                             {showPercent && (
-                                                <div className={`text-xs font-bold ${isCorrect || isPoll ? 'text-white/80' : 'text-gray-500'}`}>
+                                                <div className={`text-xs font-bold ${isCorrect ? 'text-white/80' : 'text-gray-500'}`}>
                                                     {count} oy
                                                 </div>
                                             )}
@@ -130,7 +168,7 @@ const Results = ({
                                         </div>
                                     )}
                                     <div className="text-gray-800 font-black text-xs lg:text-sm text-center truncate w-full px-1">
-                                        {isPoll ? option.text : String.fromCharCode(65 + idx)}
+                                        {String.fromCharCode(65 + idx)}
                                     </div>
                                 </div>
                             )
@@ -139,11 +177,6 @@ const Results = ({
 
                     {/* Question Text */}
                     <div className="w-full text-center mb-3 md:mb-6 mt-1 px-2 md:px-4 shrink min-h-0 overflow-y-auto">
-                        {isPoll && (
-                            <div className="text-sm md:text-base font-black text-[#0ea5e9] uppercase tracking-wide mb-1">
-                                Anket Sonuçları · {totalVotes} oy
-                            </div>
-                        )}
                         <h2 className="text-xl md:text-3xl lg:text-4xl font-black text-gray-900 leading-tight tracking-tight">
                             {questionText}
                         </h2>
@@ -153,25 +186,17 @@ const Results = ({
                     <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3 lg:gap-4 mt-auto shrink-0">
                         {options.map((option: any, idx: number) => {
                             const isCorrect = isCorrectIdx(idx);
-                            const highlight = isCorrect || isPoll;
                             return (
                                 <div
                                     key={idx}
-                                    className={`relative p-3 lg:p-4 rounded-[16px] lg:rounded-[20px] flex flex-col items-center justify-center text-center transition-all min-h-[4rem] lg:min-h-[5rem] ${isPoll
-                                        ? 'bg-[#f0f9ff] border-[3px] border-[#0ea5e9] text-[#0369a1]'
-                                        : isCorrect
+                                    className={`relative p-3 lg:p-4 rounded-[16px] lg:rounded-[20px] flex flex-col items-center justify-center text-center transition-all min-h-[4rem] lg:min-h-[5rem] ${isCorrect
                                         ? 'bg-[#ecfdf5] border-[3px] border-[#10b981] text-[#047857]'
                                         : 'bg-white border-[2px] border-gray-200 text-gray-400 opacity-60'
                                         }`}
                                 >
-                                    <span className={`text-base lg:text-xl leading-tight ${highlight ? 'font-black' : 'font-bold'}`}>
+                                    <span className={`text-base lg:text-xl leading-tight ${isCorrect ? 'font-black' : 'font-bold'}`}>
                                         {option.text}
                                     </span>
-                                    {isPoll && (
-                                        <span className="text-sm font-black mt-1">
-                                            %{percentOf(Number(answerStats[String(idx)] || 0))}
-                                        </span>
-                                    )}
                                     {isCorrect && (
                                         <div className="absolute -top-2 -right-2 bg-[#10b981] rounded-full p-1 shadow-sm border-[2px] border-white">
                                             <Check className="w-3.5 h-3.5 text-white" strokeWidth={5} />
@@ -181,6 +206,8 @@ const Results = ({
                             )
                         })}
                     </div>
+                        </>
+                    )}
                 </div>
 
                 {/* Bottom Spacing */}

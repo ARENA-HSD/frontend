@@ -41,6 +41,8 @@ const Question = ({
     connectionToasts,
 }: QuestionProps) => {
     const progress = (timeLeft / (time || 1)) * 100;
+    // More than 4 options (e.g. 5-option polls): smaller cards in 3 columns so nothing gets clipped
+    const manyOptions = (options || []).length > 4;
 
 
 
@@ -124,20 +126,20 @@ const Question = ({
 
 
                     {/* Question Text */}
-                    <div className="w-full text-center mb-3 md:mb-6 px-2 md:px-4 shrink min-h-0 overflow-hidden">
+                    <div className="w-full text-center mb-3 md:mb-6 px-2 md:px-4 shrink-0">
                         <h2 className="text-xl md:text-3xl lg:text-4xl font-black text-gray-900 leading-tight tracking-tight">
                             {questionText}
                         </h2>
                     </div>
 
                     {/* Answers Grid */}
-                    <div className={`w-full grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 lg:gap-4 shrink-0 ${!questionMedia ? 'flex-1' : 'mt-auto'}`}>
+                    <div className={`w-full grid grid-cols-1 ${manyOptions ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-2 md:gap-3 lg:gap-4 min-h-0 overflow-y-auto content-start ${!questionMedia ? 'flex-1' : 'mt-auto'}`}>
                         {(options || []).map((option, idx) => (
                             <div
                                 key={idx}
-                                className={`bg-white p-2.5 md:p-4 rounded-[16px] md:rounded-[20px] shadow-[0_3px_12px_rgba(0,0,0,0.04)] border-[2px] border-gray-100 flex items-center justify-center group transition-all shrink-0 ${!questionMedia ? 'min-h-[5rem] md:min-h-[6rem]' : 'min-h-[3.5rem] md:min-h-[4rem]'} hover:border-gray-200 cursor-default`}
+                                className={`bg-white p-2.5 md:p-4 rounded-[16px] md:rounded-[20px] shadow-[0_3px_12px_rgba(0,0,0,0.04)] border-[2px] border-gray-100 flex items-center justify-center group transition-all shrink-0 ${manyOptions ? 'min-h-[3rem] md:min-h-[4.5rem]' : !questionMedia ? 'min-h-[5rem] md:min-h-[6rem]' : 'min-h-[3.5rem] md:min-h-[4rem]'} hover:border-gray-200 cursor-default`}
                             >
-                                <span className="text-base md:text-lg lg:text-2xl font-black text-gray-800 group-hover:scale-[1.02] transition-transform text-center select-none">
+                                <span className={`${manyOptions ? 'text-sm md:text-base lg:text-xl' : 'text-base md:text-lg lg:text-2xl'} font-black text-gray-800 group-hover:scale-[1.02] transition-transform text-center select-none break-words min-w-0`}>
                                     {option.text}
                                 </span>
                             </div>
